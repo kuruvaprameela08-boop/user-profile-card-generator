@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>User Profile Card Generator</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background-color: #f2f2f2;
+    padding: 30px;
+}
+input, textarea {
+    width: 300px;
+    padding: 10px;
+    margin: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+button {
+    padding: 10px 25px;
+    background-color: blue;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.card {
+    width: 300px;
+    background-color: white;
+    margin: 25px auto;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+.card img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+#error {
+    color: red;
+}
+</style>
+</head>
+<body>
+
+<h2>User Profile Card Generator</h2>
+
+<form id="profileForm">
+    <input type="text" id="name" placeholder="Enter name"><br>
+    <textarea id="bio" placeholder="Enter bio"></textarea><br>
+    <input type="text" id="image_url" placeholder="Enter image URL"><br>
+    <button type="submit">Generate Card</button>
+</form>
+
+<p id="error"></p>
+<div id="result"></div>
+
+<script>
+document.getElementById("profileForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const data = {
+        name: document.getElementById("name").value,
+        bio: document.getElementById("bio").value,
+        image_url: document.getElementById("image_url").value
+    };
+
+    const response = await fetch("/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+    });
+
+    const result = await response.json();
+    const error = document.getElementById("error");
+    const div = document.getElementById("result");
+
+    error.textContent = "";
+    div.innerHTML = "";
+
+    if (!response.ok) {
+        error.textContent = result.error;
+        return;
+    }
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const img = document.createElement("img");
+    img.src = result.image_url;
+    img.alt = "Profile Image";
+
+    const h3 = document.createElement("h3");
+    h3.textContent = result.name;
+
+    const p = document.createElement("p");
+    p.textContent = result.bio;
+
+    card.appendChild(img);
+    card.appendChild(h3);
+    card.appendChild(p);
+    div.appendChild(card);
+});
+</script>
+
+</body>
+</html>
